@@ -33,7 +33,7 @@ header h1 span{color:var(--pink)}
 .sub p{margin:0;max-width:70ch}
 </style>
 <header><h1>Bio <span>Maker</span></h1><div class="by">by <b>Blau1</b></div></header>
-<div class="sub"><p style="margin:0 0 12px;padding:12px 16px;border-radius:10px;background:#3a1736;color:#fff;font-size:15px;max-width:none"><b style="color:#ff6fc8">Launch special:</b> every feature is free until Thursday, 17 December. After that, blinking emoji letters, extra blink colours and unlimited stars become supporter extras.</p><p>Make a picture bio for the 2-line Survivor Profile box. Type your name, pick a picture, then copy the code into the game. Your picture never leaves your device.</p></div>
+<div class="sub"><p id="visits" class="hide" style="margin:0 0 10px;font-weight:600;color:#6fe3ff"></p><p style="margin:0 0 12px;padding:12px 16px;border-radius:10px;background:#3a1736;color:#fff;font-size:15px;max-width:none"><b style="color:#ff6fc8">Launch special:</b> every feature is free until Thursday, 17 December. After that, blinking emoji letters, extra blink colours and unlimited stars become supporter extras.</p><p>Make a picture bio for the 2-line Survivor Profile box. Type your name, pick a picture, then copy the code into the game. Your picture never leaves your device.</p></div>
 
 <style>
 .pv{position:sticky;top:0;z-index:4;background:var(--bg);padding:14px max(5vw,16px) 12px;border-bottom:1px solid var(--line)}
@@ -195,6 +195,25 @@ ol{margin:0;padding-left:1.3em;color:var(--soft)}ol li{margin-bottom:4px}ol b{co
 <p style="font-size:14px">Add <b>blau7488</b> as a friend on Discord, then send a message.</p>
 <div id="tipwrap" class="hide"><a class="tip" id="tip" href="#" target="_blank" rel="noopener">Like your bio? Buy Blau1 a coffee</a></div>
 </div>
+</div></section>
+
+<style>
+.fb{max-width:1240px;margin:0 auto 40px;padding:0 max(5vw,16px)}
+.fbin{background:var(--panel);border-radius:16px;padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px}
+.fbin h2{font-size:clamp(28px,4vw,38px);margin-bottom:10px}
+.fbin form{display:grid;gap:12px}
+.fbin textarea{min-height:130px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+</style>
+<section class="fb hide" id="feedback"><div class="fbin">
+<div><h2>Ideas or problems?</h2><p style="margin:0;color:var(--soft);max-width:55ch">Tell Blau1 what you'd like next: new scenes, styles, fixes. Every message is read.</p></div>
+<form id="fbf">
+<label>Your name or Discord (optional)<input id="fb-n" maxlength="60" autocomplete="off"></label>
+<label>Your suggestion<textarea id="fb-m" maxlength="1000" required></textarea></label>
+<input type="checkbox" id="fb-hp" class="hp" tabindex="-1" aria-hidden="true">
+<button type="submit" id="fb-b" style="background:var(--pink);border-color:var(--pink);color:#1a0f24">Send suggestion</button>
+<p id="fb-s" class="small" aria-live="polite"></p>
+</form>
 </div></section>
 
 <style>
@@ -456,6 +475,25 @@ $('copy').addEventListener('click',async()=>{const b=$('copy');const ta=$('code'
 const TIP_LINK='';
 if(TIP_LINK){$('tip').href=TIP_LINK;$('tipwrap').classList.remove('hide')}
 $('dcopy').addEventListener('click',async()=>{const b=$('dcopy');try{await navigator.clipboard.writeText('blau7488');b.textContent='Copied!'}catch(_){b.textContent='Name: blau7488'}setTimeout(()=>b.textContent='Copy Discord name',1800)});
+/* ---- site services: fill these in ---- */
+const GOAT='blau1bio';      // GoatCounter code, e.g. 'blau1bio'
+const FORM_KEY='';  // Web3Forms access key
+if(GOAT){
+  const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter='https://'+GOAT+'.goatcounter.com/count';document.body.appendChild(sc);
+  fetch('https://'+GOAT+'.goatcounter.com/counter/'+encodeURIComponent('/')+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.count){$('visits').textContent='✨ '+d.count+' visits so far';$('visits').classList.remove('hide')}}).catch(()=>{});
+}
+$('copy').addEventListener('click',()=>{try{window.goatcounter&&window.goatcounter.count({path:'bio-copied',title:'Bio code copied',event:true})}catch(_){}});
+if(FORM_KEY){
+  $('feedback').classList.remove('hide');
+  $('fbf').addEventListener('submit',async e=>{e.preventDefault();
+    const m=$('fb-m').value.trim();if(!m)return;if($('fb-hp').checked)return;
+    const b=$('fb-b');b.disabled=true;$('fb-s').textContent='Sending…';
+    try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:'Bio Maker suggestion',from_name:'Bio Maker',name:$('fb-n').value.trim()||'Anonymous',message:m})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&d.success!==false){$('fb-s').textContent='Thanks! Your suggestion was sent.';$('fb-m').value=''}else throw 0}
+    catch(_){$('fb-s').textContent='Sending failed. Please try again, or message blau7488 on Discord.'}
+    b.disabled=false});
+}
 load();build();
 $('nojs').remove();
 }
