@@ -28,7 +28,7 @@ label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
 header{padding:22px max(5vw,16px) 14px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;max-width:1340px;margin:0 auto}
 header h1{font-size:clamp(34px,5vw,48px)}
 header h1 span{color:var(--pink)}
-.by{font:600 15px Inter;color:var(--soft)}.by b{color:var(--cyan);font-family:"Pixelify Sans";font-size:20px}
+.by{font:600 15px Inter;color:var(--soft)}.by b{color:var(--cyan);font-family:"Pixelify Sans",Inter,sans-serif;font-size:20px}
 .sub{padding:0 max(5vw,16px);max-width:1340px;margin:0 auto 6px;color:var(--soft)}
 .sub p{margin:0;max-width:70ch}
 </style>
@@ -49,6 +49,7 @@ header h1 span{color:var(--pink)}
 </style>
 <div class="pv"><div class="pvin">
 <div class="pvs"><div class="box" id="box"><canvas id="cv"></canvas><div class="ov" id="ov"></div></div></div>
+<p id="nojs" style="margin:10px 0 0;padding:12px 14px;border-radius:10px;background:#3a1736;color:#fff;font-size:15px">The maker isn't running here. This viewer blocks the page's code. Open the page in Safari or Chrome through its web link.</p>
 <div class="pvbar"><span>Live preview, close to how it looks in the game.</span><button id="zoom" type="button">Zoom 2×</button></div>
 </div></div>
 
@@ -174,8 +175,29 @@ ol{margin:0;padding-left:1.3em;color:var(--soft)}ol li{margin-bottom:4px}ol b{co
 </main>
 
 <style>
+.contact{max-width:1240px;margin:0 auto 40px;padding:0 max(5vw,16px)}
+.cbox{background:#3a1736;border-radius:16px;padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px;align-items:center}
+.cbox h2{font-size:clamp(28px,4vw,38px);margin-bottom:10px}
+.cbox p{margin:0 0 6px;max-width:60ch;color:#f1dcef}
+.dc{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tag{font:700 22px Inter,sans-serif;background:#1a0f24;border-radius:10px;padding:10px 16px;color:#fff}
+.tip{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;background:var(--cyan);color:#10202a;font-weight:700;text-decoration:none}
+</style>
+<section class="contact" id="contact"><div class="cbox">
+<div>
+<h2>Want a custom bio?</h2>
+<p>Blau1 makes hand-made picture bios for players and alliances. Send a message on Discord with your idea.</p>
+</div>
+<div style="display:grid;gap:14px">
+<div class="dc"><span class="tag">blau7488</span><button type="button" id="dcopy">Copy Discord name</button></div>
+<p style="font-size:14px">Add <b>blau7488</b> as a friend on Discord, then send a message.</p>
+<div id="tipwrap" class="hide"><a class="tip" id="tip" href="#" target="_blank" rel="noopener">Like your bio? Buy Blau1 a coffee</a></div>
+</div>
+</div></section>
+
+<style>
 footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);text-align:center;color:var(--soft);font-size:14px}
-footer b{color:var(--cyan);font-family:"Pixelify Sans";font-size:18px}
+footer b{color:var(--cyan);font-family:"Pixelify Sans",Inter,sans-serif;font-size:18px}
 </style>
 <footer>Made by <b>Blau1</b> · Fan-made tool, not affiliated with the game.</footer>
 
@@ -428,7 +450,12 @@ $('copy').addEventListener('click',async()=>{const b=$('copy');const ta=$('code'
   try{await navigator.clipboard.writeText(ta.value);b.textContent='Copied!'}
   catch(_){ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}b.textContent=ok?'Copied!':'Selected — press copy'}
   setTimeout(()=>b.textContent='Copy code',1800)});
+/* tip button: paste your Ko-fi / Buy Me a Coffee / PayPal.me link between the quotes */
+const TIP_LINK='';
+if(TIP_LINK){$('tip').href=TIP_LINK;$('tipwrap').classList.remove('hide')}
+$('dcopy').addEventListener('click',async()=>{const b=$('dcopy');try{await navigator.clipboard.writeText('blau7488');b.textContent='Copied!'}catch(_){b.textContent='Name: blau7488'}setTimeout(()=>b.textContent='Copy Discord name',1800)});
 load();build();
+$('nojs').remove();
 }
 </script>
 </body>
