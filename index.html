@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bio Maker by Blau1</title>
+<meta name="claude:search" content="A fan-made bio maker for the 2-line Survivor Profile box in a mobile game. Type a name and slogan, pick a night scene or upload a picture, add neon text and twinkling stars, then copy a one-line code to paste into the game. Live pixel preview on a dark night-sky page, like a banner or signature generator. Made by Blau1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17112a;--panel:#211936;--line:#3a2f5c;--ink:#f3eefe;--soft:#bdb2da;--lil:#c9b3ff;--pink:#ff6fc8;--cyan:#6fe3ff;--ok:#7ee0a8;--bad:#ff8a8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Inter,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:#2c2347;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--lil)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:#120d20;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input[type=color]{padding:4px;height:44px}
+input[type=range]{padding:0;accent-color:var(--pink);background:none;border:0}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px max(5vw,16px) 14px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;max-width:1340px;margin:0 auto}
+header h1{font-size:clamp(34px,5vw,48px)}
+header h1 span{color:var(--pink)}
+.by{font:600 15px Inter;color:var(--soft)}.by b{color:var(--cyan);font-family:"Pixelify Sans";font-size:20px}
+.sub{padding:0 max(5vw,16px);max-width:1340px;margin:0 auto 6px;color:var(--soft)}
+.sub p{margin:0;max-width:70ch}
+</style>
+<header><h1>Bio <span>Maker</span></h1><div class="by">by <b>Blau1</b></div></header>
+<div class="sub"><p>Make a picture bio for the 2-line Survivor Profile box. Type your name, pick a picture, then copy the code into the game. Your picture never leaves your device.</p></div>
+
+<style>
+.pv{position:sticky;top:0;z-index:4;background:var(--bg);padding:14px max(5vw,16px) 12px;border-bottom:1px solid var(--line)}
+.pvin{max-width:1240px;margin:0 auto}
+.pvs{overflow-x:auto;padding:8px}
+.box{position:relative;container-type:inline-size;width:var(--zw,100%);aspect-ratio:26.6/2.9;background:#080612;border-radius:4px;outline:2px solid var(--line);outline-offset:5px;overflow:hidden}
+.box canvas{position:absolute;inset:0;width:100%;height:100%}
+.ov{position:absolute;inset:0;pointer-events:none}
+.t{position:absolute;white-space:nowrap;font-weight:700;line-height:1;transform:translateY(-78%)}
+.em{position:absolute;aspect-ratio:1;border-radius:50%;transform:translateY(-50%);background:#fff}
+.pvbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--soft)}
+.pvbar button{min-height:36px;padding:0 12px;font-size:14px}
+</style>
+<div class="pv"><div class="pvin">
+<div class="pvs"><div class="box" id="box"><canvas id="cv"></canvas><div class="ov" id="ov"></div></div></div>
+<div class="pvbar"><span>Live preview, close to how it looks in the game.</span><button id="zoom" type="button">Zoom 2×</button></div>
+</div></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;align-items:start}
+fieldset{border:0;margin:0 0 16px;padding:18px;background:var(--panel);border-radius:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+legend{float:left;width:100%;font:700 22px "Pixelify Sans",Inter,sans-serif;color:var(--lil);padding:0;margin-bottom:2px;grid-column:1/-1}
+.w{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:22px;min-height:22px;height:22px}
+.hide{display:none!important}
+.val{color:var(--ink);font-weight:600}
+.small{font-size:13px;color:var(--soft);margin:0}
+</style>
+<main>
+<form id="f" onsubmit="return false">
+<fieldset>
+<legend>Picture</legend>
+<label class="w">Scene<select id="scene">
+<option value="dream">Dream sky: moon and aurora</option>
+<option value="winter">Winter village</option>
+<option value="sunset">Sunset sea</option>
+<option value="dark">Dark dot grid</option>
+<option value="upload">My own picture</option>
+</select></label>
+<label class="w">Your own picture (wide pictures fit best)<input id="file" type="file" accept="image/*"></label>
+<label class="up">How to fit it<select id="fit">
+<option value="cover">Fill the box (crop)</option>
+<option value="side">Only the picture side</option>
+<option value="stretch">Stretch to fit</option>
+</select></label>
+<label class="up">Crop: top to bottom <span class="val" id="focus-v"></span><input id="focus" type="range" min="0" max="100" value="40"></label>
+<label>Layout<select id="lay">
+<option value="left">Text left, picture right</option>
+<option value="right">Picture left, text right</option>
+<option value="none">Picture only</option>
+</select></label>
+<label>Colours <span class="val" id="pal-v"></span><input id="pal" type="range" min="6" max="32" value="24"></label>
+<label class="chk w"><input id="dark" type="checkbox" checked> Darken the picture behind the text</label>
+</fieldset>
+
+<fieldset class="tx">
+<legend>Name</legend>
+<label class="w">Name<input id="nm" value="Your Name" maxlength="24" autocomplete="off"></label>
+<label>Style<select id="ns">
+<option value="glow">Neon glow</option>
+<option value="shadow">Shadow</option>
+<option value="plain">Plain</option>
+<option value="emoji">Blinking emoji letters</option>
+</select></label>
+<label class="nt">Size <span class="val" id="nz-v"></span><input id="nz" type="range" min="50" max="140" value="110"></label>
+<label class="nt">Colour<input id="nc" type="color" value="#f4f0ff"></label>
+<label class="ng">Glow colour 1<input id="g1" type="color" value="#ff4fd0"></label>
+<label class="ng">Glow colour 2<input id="g2" type="color" value="#3fe0ff"></label>
+<label class="ne">Blink colours<select id="na">
+<option value="9,11,2">White → grey → purple</option>
+<option value="9,10,2">White ↔ grey</option>
+<option value="12,13,2">Purple ↔ gold</option>
+<option value="7,9,2">Yellow → red → white</option>
+<option value="57,58,1">Red → skull</option>
+</select></label>
+<label class="ne">Letter look<select id="nk">
+<option value="1.55">Solid letters</option>
+<option value="1.1">LED dots</option>
+</select></label>
+<label>Left–right <span class="val" id="nx-v"></span><input id="nx" type="range" min="0" max="90" step="0.5" value="4.5"></label>
+<label>Up–down <span class="val" id="ny-v"></span><input id="ny" type="range" min="-1.2" max="1.2" step="0.05" value="0.35"></label>
+<p class="small w ne">Blinking letters work for A–Z, 0–9, ♥ and 누가바.</p>
+</fieldset>
+
+<fieldset class="tx">
+<legend>Slogan</legend>
+<label class="w">Slogan<input id="sl" value="Write your slogan here" maxlength="60" autocomplete="off"></label>
+<label>Size <span class="val" id="sz-v"></span><input id="sz" type="range" min="25" max="60" value="42"></label>
+<label>Colour<input id="sc" type="color" value="#ffffff"></label>
+<label>Left–right <span class="val" id="sx-v"></span><input id="sx" type="range" min="0" max="90" step="0.5" value="4.8"></label>
+<label>Up–down <span class="val" id="sy-v"></span><input id="sy" type="range" min="-1.3" max="1.2" step="0.05" value="-0.85"></label>
+<label class="chk w"><input id="si" type="checkbox" checked> Italic</label>
+</fieldset>
+
+<fieldset>
+<legend>Twinkling stars</legend>
+<label>How many <span class="val" id="st-v"></span><input id="st" type="range" min="0" max="80" value="30"></label>
+<label>Colours<select id="ss">
+<option value="mix">White, purple and gold</option>
+<option value="snow">Snow: white ↔ grey</option>
+<option value="magic">Magic: purple ↔ gold</option>
+<option value="ember">Embers: yellow → red</option>
+</select></label>
+<div class="w" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="shuf">Move the stars</button><button type="button" id="reset">Start over</button></div>
+</fieldset>
+</form>
+
+<style>
+.outp{position:sticky;top:var(--pvh,120px);background:var(--panel);border-radius:14px;padding:20px;display:grid;gap:14px}
+.outp h2{font-size:30px}
+#code{min-height:150px;font:13px/1.4 ui-monospace,monospace;resize:vertical;word-break:break-all}
+.copy{min-height:54px;font-size:18px;background:var(--pink);border-color:var(--pink);color:#1a0f24}
+.copy:hover{border-color:#fff}
+.meters{display:grid;gap:10px}
+.m .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.m .tr{height:10px;background:#120d20;border-radius:5px;overflow:hidden;margin-top:4px}
+.m .fl{height:100%;background:var(--ok);border-radius:5px}
+.m.over .fl{background:var(--bad)}
+.st{display:grid;gap:6px;font-size:15px}
+.good{color:var(--ok)}.warn{color:var(--bad)}
+ol{margin:0;padding-left:1.3em;color:var(--soft)}ol li{margin-bottom:4px}ol b{color:var(--ink)}
+@media(max-width:980px){.outp{position:static}}
+</style>
+<section class="outp" aria-live="polite">
+<h2>Your code</h2>
+<textarea id="code" readonly aria-label="Bio code"></textarea>
+<button class="copy" id="copy" type="button">Copy code</button>
+<div class="meters" id="meters"></div>
+<div class="st" id="st-list"></div>
+<ol>
+<li>Tap <b>Copy code</b>.</li>
+<li>Paste it into your bio and <b>save</b>.</li>
+<li><b>Restart the game</b> to see it.</li>
+</ol>
+<p class="small">Sending it to a friend? Share this website, or send the code as a .txt file. Chat apps cut long messages and break the code.</p>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);text-align:center;color:var(--soft);font-size:14px}
+footer b{color:var(--cyan);font-family:"Pixelify Sans";font-size:18px}
+</style>
+<footer>Made by <b>Blau1</b> · Fan-made tool, not affiliated with the game.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOP=1.45,BOT=-1.45,KF=0.94,R=40;
+const STEP=(TOP-BOT)/(R-1);
+const C=Math.floor(0.93*26.6/(STEP*KF));
+const SZ=STEP/0.2;
+const X0=93.2-C*STEP*KF/26.6*100;
+const LIM={chars:30500,glyphs:16000,emoji:100};
+const BAN=['8964','1989','6489','0604','198964'];
+const HEX='0123456789ABCDEF';
+const topPct=y=>(TOP-y)/(TOP-BOT)*100;
+const f2=n=>Number(n.toFixed(2)).toString();
+const h3=p=>'#'+p.map(v=>HEX[Math.min(15,Math.floor((v+8)/17))]).join('');
+const cjk=s=>/[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s);
+const clean=s=>s.replace(/</g,'‹').replace(/>/g,'›');
+
+/* ---------- scenes (353 x 40) ---------- */
+const SC={
+dream(x,y){const v=y/(R-1);let c=[13+v*26,10+v*16,31+v*50];
+  const d=Math.hypot(x-262,y-13);
+  if(d<9.5){c=[244,233,200];if(Math.hypot(x-259,y-10)<2.2||Math.hypot(x-266,y-16)<1.6)c=[214,200,170];if(x-262>5.5)c=[226,212,180];return c}
+  if(d<13)c=[c[0]+30,c[1]+22,c[2]+40];
+  const ab=9+4*Math.sin(x/19)+2*Math.sin(x/7);
+  if(x>150&&d>=13){if(Math.abs(y-ab)<1.6)c=[200,90,190];else if(Math.abs(y-ab)<3)c=[c[0]+55,c[1]+18,c[2]+55]}
+  if(y>28+4*Math.sin(x/31)+2*Math.sin(x/11))c=[58,42,102];
+  const near=33+3*Math.sin(x/17+1);if(y>near)c=[26,18,54];
+  if(x>=300&&x<=318){const roof=26-(9-Math.abs(x-309))*0.8;if(y>=roof&&y<26)c=[90,40,80];if(y>=26&&y<=near+1){c=[34,24,66];if((x>=305&&x<=307||x>=311&&x<=313)&&y>=28&&y<=30)c=[255,214,107]}}
+  return c},
+winter(x,y){const v=y/(R-1);let c=[10+v*22,20+v*32,46+v*44];
+  if(Math.hypot(x-330,y-8)<4.5)return[240,240,225];
+  const gr=31+1.5*Math.sin(x/23);
+  [[190,222],[240,268],[290,326]].forEach(([a,b])=>{const m=(a+b)/2,hw=(b-a)/2;const roof=gr-11-(hw-Math.abs(x-m))*0.7;
+    if(x>=a&&x<=b){if(y>=gr-11&&y<gr)c=[70,44,52];if(y>=roof&&y<gr-11)c=[236,242,250];if(y>=gr-8&&y<=gr-5&&((x-a)%7===2||(x-a)%7===3))c=[255,210,100]}});
+  const tx=160;const th=y-(gr-18);if(th>=0&&y<gr&&Math.abs(x-tx)<=th*0.45+0.5)c=th%5<1?[236,242,250]:[38,104,66];
+  if(y>=gr-19&&y<=gr-18&&Math.abs(x-tx)<=1)c=[255,214,80];
+  if(y>=gr)c=(x+y)%9===0?[200,214,236]:[226,234,246];
+  return c},
+sunset(x,y){const hz=25;let c;
+  if(y<hz){const v=y/hz;c=[40+v*215,20+v*120,70+v*20];if(Math.hypot(x-250,y-21)<8)c=[255,214,120];return c}
+  c=[28,36,88];if(Math.abs(x-250)<10-(y-hz)*0.4&&(y%2===0))c=[255,170,110];
+  if((x*7+y*13)%41===0)c=[70,90,160];return c},
+dark(x,y){return(x%4===0&&y%3===0)?[38,30,70]:[14,10,30]}
+};
+
+/* ---------- picture ---------- */
+let IMG=null,imgCache={key:'',px:null};
+function down(img,sx,sy,sw,sh,tw,th){
+  let c=document.createElement('canvas');let w=Math.min(Math.round(sw),tw*8),h=Math.min(Math.round(sh),th*8);
+  c.width=Math.max(1,w);c.height=Math.max(1,h);let g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+  while(c.width>tw*2&&c.height>th*2){const d=document.createElement('canvas');d.width=Math.round(c.width/2);d.height=Math.round(c.height/2);const e=d.getContext('2d');e.imageSmoothingQuality='high';e.drawImage(c,0,0,d.width,d.height);c=d}
+  const o=document.createElement('canvas');o.width=tw;o.height=th;const q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,tw,th);
+  return q.getImageData(0,0,tw,th).data;
+}
+function uploadPx(o){
+  const side=o.fit==='side'&&o.lay!=='none';
+  const cols=side?Math.round(C*0.6):C,col0=side&&o.lay==='left'?C-cols:0;
+  const key=[IMG.src.length,IMG.width,o.fit,o.focus,o.lay].join('|');
+  if(imgCache.key===key)return imgCache.px;
+  const iw=IMG.naturalWidth,ih=IMG.naturalHeight,A=cols*KF/R;let sx=0,sy=0,sw=iw,sh=ih;
+  if(o.fit!=='stretch'){if(iw/ih>A){sw=ih*A;sx=(iw-sw)/2}else{sh=iw/A;sy=(ih-sh)*o.focus/100}}
+  const d=down(IMG,sx,sy,sw,sh,cols,R);const px=[];
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const k=x-col0;if(k>=0&&k<cols){const i=(y*cols+k)*4;px.push([d[i],d[i+1],d[i+2]])}else px.push([11,8,24])}
+  imgCache={key,px};return px;
+}
+function pixels(o){
+  let px;
+  if(o.scene==='upload'&&IMG)px=uploadPx(o).map(p=>p.slice());
+  else{const fn=SC[o.scene]||SC.dream;px=[];const mir=o.lay==='right';
+    for(let y=0;y<R;y++)for(let x=0;x<C;x++)px.push(fn(mir?C-1-x:x,y).map(v=>Math.max(0,Math.min(255,Math.round(v)))))}
+  if(o.dark&&o.lay!=='none'){const edge=C*0.4,fade=14;
+    for(let y=0;y<R;y++)for(let x=0;x<C;x++){const dx=o.lay==='left'?x:C-1-x;let k=dx<edge?0.5:dx<edge+fade?0.5+0.5*(dx-edge)/fade:1;if(k<1){const p=px[y*C+x];px[y*C+x]=p.map(v=>Math.round(v*k))}}}
+  return px;
+}
+function quantize(px,n){
+  const N=px.length;let boxes=[{i:[...Array(N).keys()]}];
+  const meas=b=>{const mn=[255,255,255],mx=[0,0,0];for(const i of b.i){const p=px[i];for(let k=0;k<3;k++){if(p[k]<mn[k])mn[k]=p[k];if(p[k]>mx[k])mx[k]=p[k]}}const r=mx.map((v,k)=>v-mn[k]);b.ch=r.indexOf(Math.max(...r));b.r=r[b.ch]};
+  meas(boxes[0]);
+  while(boxes.length<n){let bi=-1,best=0;boxes.forEach((b,j)=>{const s=b.r*Math.sqrt(b.i.length);if(b.i.length>1&&s>best){best=s;bi=j}});if(bi<0)break;
+    const b=boxes[bi];b.i.sort((p,q)=>px[p][b.ch]-px[q][b.ch]);const m=b.i.length>>1;const a={i:b.i.slice(0,m)},c={i:b.i.slice(m)};meas(a);meas(c);boxes.splice(bi,1,a,c)}
+  const out=new Array(N);
+  for(const b of boxes){const s=[0,0,0];for(const i of b.i){s[0]+=px[i][0];s[1]+=px[i][1];s[2]+=px[i][2]}const L=b.i.length||1;const col=h3(s.map(v=>Math.round(v/L)));for(const i of b.i)out[i]=col}
+  return out;
+}
+function dotRows(cols){
+  let s='';
+  for(let y=0;y<R;y++){s+=`<voffset=${((TOP-y*STEP)/SZ-0.07).toFixed(2)}em><pos=${X0.toFixed(2)}%>`;let cur=null;
+    for(let x=0;x<C;x++){const c=cols[y*C+x];if(c!==cur){s+=`<${c}>`;cur=c}s+='.'}}
+  return s;
+}
+
+/* ---------- text and emoji ---------- */
+function text(s,x,y,size,col,pre='',post=''){return `<size=${size}%><voffset=${(y/(size/100)).toFixed(2)}em><pos=${f2(x)}%>${pre}<${col}>${s}${post}`}
+const FONT={
+A:[".111.","1...1","1...1","11111","1...1","1...1","1...1"],B:["1111.","1...1","1...1","1111.","1...1","1...1","1111."],
+C:[".1111","1....","1....","1....","1....","1....",".1111"],D:["1111.","1...1","1...1","1...1","1...1","1...1","1111."],
+E:["11111","1....","1....","1111.","1....","1....","11111"],F:["11111","1....","1....","1111.","1....","1....","1...."],
+G:[".1111","1....","1....","1.111","1...1","1...1",".111."],H:["1...1","1...1","1...1","11111","1...1","1...1","1...1"],
+I:[".111.","..1..","..1..","..1..","..1..","..1..",".111."],J:["..111","...1.","...1.","...1.","...1.","1..1.",".11.."],
+K:["1...1","1..1.","1.1..","11...","1.1..","1..1.","1...1"],L:["1....","1....","1....","1....","1....","1....","11111"],
+M:["1...1","11.11","1.1.1","1.1.1","1...1","1...1","1...1"],N:["1...1","11..1","1.1.1","1..11","1...1","1...1","1...1"],
+O:[".111.","1...1","1...1","1...1","1...1","1...1",".111."],P:["1111.","1...1","1...1","1111.","1....","1....","1...."],
+Q:[".111.","1...1","1...1","1...1","1.1.1","1..1.",".11.1"],R:["1111.","1...1","1...1","1111.","1.1..","1..1.","1...1"],
+S:[".1111","1....","1....",".111.","....1","....1","1111."],T:["11111","..1..","..1..","..1..","..1..","..1..","..1.."],
+U:["1...1","1...1","1...1","1...1","1...1","1...1",".111."],V:["1...1","1...1","1...1","1...1","1...1",".1.1.","..1.."],
+W:["1...1","1...1","1...1","1.1.1","1.1.1","1.1.1",".1.1."],X:["1...1","1...1",".1.1.","..1..",".1.1.","1...1","1...1"],
+Y:["1...1","1...1",".1.1.","..1..","..1..","..1..","..1.."],Z:["11111","....1","...1.","..1..",".1...","1....","11111"],
+0:[".111.","1...1","1..11","1.1.1","11..1","1...1",".111."],1:["..1..",".11..","..1..","..1..","..1..","..1..",".111."],
+2:[".111.","1...1","....1","...1.","..1..",".1...","11111"],3:["11111","...1.","..1..","...1.","....1","1...1",".111."],
+4:["...1.","..11.",".1.1.","1..1.","11111","...1.","...1."],5:["11111","1....","1111.","....1","....1","1...1",".111."],
+6:["..11.",".1...","1....","1111.","1...1","1...1",".111."],7:["11111","....1","...1.","..1..",".1...",".1...",".1..."],
+8:[".111.","1...1","1...1",".111.","1...1","1...1",".111."],9:[".111.","1...1","1...1",".1111","....1","...1.",".11.."],
+' ':["...","...","...","...","...","...","..."],'♥':[".1.1.","11111","11111","11111",".111.","..1..","....."],
+'누':["1......","1......","11111..",".......","1111111","...1...","...1..."],
+'가':["1111.1.","...1.1.","...1.1.","...1.11","..1..1.",".1...1.",".....1."],
+'바':["1..1.1.","1..1.1.","1111.1.","1..1.11","1..1.1.","1111.1.",".....1."]
+};
+function emojiName(word,x,ytop,anim,k){
+  const st=0.165,s=st*100*k,sh=s/100,w=st*KF/26.6*100,chars=[...word.toUpperCase()].filter(c=>FONT[c]);
+  let out='</b>',n=0,xc=0;const dots=[];
+  for(let r=0;r<7;r++){const y=ytop-r*st-0.5*st;let part=`<size=${s.toFixed(0)}%><voffset=${(y/(s/100)).toFixed(2)}em>`,hit=false;xc=0;
+    for(const ch of chars){const g=FONT[ch];for(let c=0;c<g[r].length;c++)if(g[r][c]==='1'){const px=x+(xc+c)*w-(sh*0.6-st)/2/26.6*100;part+=`<pos=${px.toFixed(1)}%><sprite anim="${anim}">`;n++;hit=true;dots.push({x:px,y,s,a:anim})}xc+=g[0].length+1}
+    if(hit)out+=part}
+  return{code:out,n,dots,end:x+xc*w,skipped:[...word].length-chars.length};
+}
+const ANIMS={mix:["9,10,2","12,13,3","9,11,3","12,13,2","9,10,4"],snow:["9,10,2","9,10,3","9,10,4"],magic:["12,13,2","12,13,3"],ember:["7,9,2","7,9,3"]};
+function rng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function stars(n,avoid,seed,style){
+  const r=rng(seed),pts=[],an=ANIMS[style]||ANIMS.mix;let g=0;
+  while(pts.length<n&&g++<8000){const x=1+r()*98,y=-1.3+r()*2.65;if(avoid.some(([a,b])=>a<x&&x<b))continue;if(pts.some(p=>Math.abs(x-p.x)<2.4&&Math.abs(y-p.y)<0.35))continue;pts.push({x,y,s:[8,9,10,11][Math.floor(r()*4)],a:an[Math.floor(r()*an.length)]})}
+  return{code:'</b>'+pts.map(p=>`<size=${p.s}%><voffset=${(p.y/(p.s/100)).toFixed(2)}em><pos=${p.x.toFixed(1)}%><sprite anim="${p.a}">`).join(''),pts};
+}
+function sanitize(code){
+  for(let it=0;it<300;it++){
+    const idx=[];for(let i=0;i<code.length;i++)if(/[\p{L}\p{N}]/u.test(code[i]))idx.push(i);
+    const st=idx.map(i=>code[i]).join('');let hit=null;
+    for(const b of BAN){const p=st.indexOf(b);if(p>=0){hit=[p,p+b.length];break}}
+    if(!hit)return code;
+    const a=idx[hit[0]],b=idx[hit[1]-1];const re=/<#([0-9A-F]{3,4})>/g;let m,done=false;
+    while((m=re.exec(code))){if(m.index<=b&&m.index+m[0].length>=a){const p=m.index+4;let d=parseInt(code[p],16);d=d>0?d-1:d+1;code=code.slice(0,p)+HEX[d]+code.slice(p+1);done=true;break}}
+    if(!done){const d=+code[b];code=code.slice(0,b)+((d+1)%10)+code.slice(b+1)}
+  }
+  return code;
+}
+
+/* ---------- state ---------- */
+const IDS=['scene','fit','focus','lay','pal','dark','nm','ns','nz','nc','g1','g2','na','nk','nx','ny','sl','sz','sc','sx','sy','si','st','ss'];
+const DEF={};let SEED=7;
+IDS.forEach(i=>{const e=$(i);DEF[i]=e.type==='checkbox'?e.checked:e.value});
+function read(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value});return o}
+function save(){try{const o=read();if(o.scene==='upload')o.scene='dream';o.seed=SEED;localStorage.setItem('bioMaker1',JSON.stringify(o))}catch(_){}}
+function load(){try{const o=JSON.parse(localStorage.getItem('bioMaker1')||'null');if(!o)return;IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}});if(o.seed)SEED=o.seed}catch(_){}}
+
+/* ---------- build ---------- */
+let LAST={cols:null};
+function build(){
+  const o=read();
+  ['pal','nz','sz','st'].forEach(i=>$(i+'-v').textContent=o[i]+(i==='pal'||i==='st'?'':' %'));
+  $('focus-v').textContent=o.focus+' %';
+  ['nx','sx'].forEach(i=>$(i+'-v').textContent=o[i]+' %');['ny','sy'].forEach(i=>$(i+'-v').textContent=(o[i]>0?'+':'')+o[i].toFixed(2));
+  document.querySelectorAll('.up').forEach(e=>e.classList.toggle('hide',o.scene!=='upload'));
+  document.querySelectorAll('.tx').forEach(e=>e.classList.toggle('hide',o.lay==='none'));
+  document.querySelectorAll('.ng').forEach(e=>e.classList.toggle('hide',o.ns!=='glow'));
+  document.querySelectorAll('.nt').forEach(e=>e.classList.toggle('hide',o.ns==='emoji'));
+  document.querySelectorAll('.ne').forEach(e=>e.classList.toggle('hide',o.ns!=='emoji'));
+
+  const msgs=[],texts=[];let emo=[],extras='',textEnd=0,textStart=100;
+  const chkText=(label,s,x,y,size)=>{const w=[...s].length*0.6*size/100/26.6*100;textEnd=Math.max(textEnd,x+w);textStart=Math.min(textStart,x);
+    if(x+w>=98)msgs.push([0,`${label} goes past the right edge. Make it smaller or move it left.`]);
+    if(y+0.72*size/100>TOP)msgs.push([0,`${label} is cut off at the top. Move it down.`]);
+    if(y-0.22*size/100<BOT)msgs.push([0,`${label} is cut off at the bottom. Move it up.`])};
+  if(o.lay!=='none'){
+    const nm=clean(o.nm.trim()),sl=clean(o.sl.trim());
+    if(nm){
+      if(o.ns==='emoji'){
+        const r=emojiName(nm,o.nx,o.ny+0.95,o.na,+o.nk);extras+=r.code;emo=emo.concat(r.dots);textEnd=Math.max(textEnd,r.end);textStart=Math.min(textStart,o.nx);
+        if(r.skipped)msgs.push([0,'Some letters have no blinking version and were left out.']);
+        if(r.end>=98)msgs.push([0,'The name goes past the right edge. Move it left or shorten it.']);
+        if(o.ny+0.95>1.36)msgs.push([0,'The name is cut off at the top. Move it down.']);
+      }else{
+        const c=o.nc.toUpperCase(),z=o.nz,ck=cjk(nm),pre=ck?'</b>':'',post=ck?'<b>':'';
+        if(o.ns==='glow'){extras+=text(nm,o.nx+0.3,o.ny-0.04,z,o.g1.toUpperCase(),pre,post)+text(nm,o.nx-0.3,o.ny+0.04,z,o.g2.toUpperCase(),pre,post);texts.push({s:nm,x:o.nx+0.3,y:o.ny-0.04,z,c:o.g1,ck,op:.9},{s:nm,x:o.nx-0.3,y:o.ny+0.04,z,c:o.g2,ck,op:.9})}
+        if(o.ns==='shadow'){extras+=text(nm,o.nx+0.25,o.ny-0.05,z,'#102',pre,post);texts.push({s:nm,x:o.nx+0.25,y:o.ny-0.05,z,c:'#110022',ck})}
+        extras+=text(nm,o.nx,o.ny,z,c,pre,post);texts.push({s:nm,x:o.nx,y:o.ny,z,c:o.nc,ck});
+        chkText('The name',nm,o.nx,o.ny,z);
+      }
+    }
+    if(sl){const ck=cjk(sl);const pre=(ck?'</b>':'')+(o.si?'<i>':''),post=(o.si?'</i>':'')+(ck?'<b>':'');
+      extras+=text(sl,o.sx,o.sy,o.sz,o.sc.toUpperCase(),pre,post);texts.push({s:sl,x:o.sx,y:o.sy,z:o.sz,c:o.sc,ck,it:o.si});chkText('The slogan',sl,o.sx,o.sy,o.sz)}
+  }
+  const room=Math.max(0,LIM.emoji-emo.length);let nst=Math.min(o.st,room);
+  if(o.st>room)msgs.push([1,`Stars lowered to ${nst} so blinking emoji stay at ${LIM.emoji} or fewer.`]);
+  const avoid=o.lay==='none'?[]:o.lay==='left'?[[0,Math.max(textEnd,30)+2]]:[[Math.min(textStart,62)-2,100]];
+  const S=stars(nst,avoid,SEED,o.ss);if(nst)extras+=S.code;
+  const px=pixels(o);
+  let pal=o.pal,cols,code;
+  for(;;){cols=quantize(px,pal);code=sanitize(`<line-height=0%><b><size=${(SZ*100).toFixed(2)}%><mspace=0.2em>`+dotRows(cols)+'</mspace>'+extras+'</b>');
+    if([...code].length<=LIM.chars||pal<=4)break;pal-=2}
+  if(pal<o.pal)msgs.push([1,`Colours lowered to ${pal} so the code fits.`]);
+  LAST.cols=cols;draw();
+  /* overlay */
+  const tH=t=>`<span class="t" style="left:${t.x}%;top:${topPct(t.y)}%;font-size:calc(100cqw / 26.6 * ${t.z/100});color:${t.c};${t.it?'font-style:italic;':''}${t.ck?'font-weight:400;':''}${t.op?'opacity:'+t.op:''}">${esc(t.s)}</span>`;
+  const eH=d=>`<i class="em" data-a="${d.a}" style="left:${d.x.toFixed(2)}%;top:${topPct(d.y+0.33*d.s/100).toFixed(2)}%;width:calc(100cqw / 26.6 * ${(d.s/100*0.8).toFixed(3)})"></i>`;
+  $('ov').innerHTML=texts.map(tH).join('')+emo.concat(S.pts).map(eH).join('');
+  EMS=[...$('ov').querySelectorAll('.em')].map(el=>{const[a,b,sp]=el.dataset.a.split(',').map(Number);return{el,a,b,sp}});tick();
+  /* output */
+  $('code').value=code;
+  const chars=[...code].length,spr=(code.match(/<sprite/g)||[]).length,gl=[...code.replace(/<[^>]*>/g,'')].length+spr;
+  const M=[['Length',chars,LIM.chars],['Dots, letters and emoji',gl,LIM.glyphs],['Blinking emoji',spr,LIM.emoji]];
+  $('meters').innerHTML=M.map(([n,v,m])=>`<div class="m${v>m?' over':''}"><div class="top"><span>${n}</span><span>${v.toLocaleString('en')} / ${m.toLocaleString('en')}</span></div><div class="tr"><div class="fl" style="width:${Math.min(100,v/m*100).toFixed(1)}%"></div></div></div>`).join('');
+  if(chars>LIM.chars)msgs.push([0,'The code is still too long. Remove some stars or shorten the text.']);
+  if(spr>LIM.emoji)msgs.push([0,`The blinking name needs ${spr} emoji, but the game shows about ${LIM.emoji} at most. Use a shorter name (about 6 letters).`]);
+  if(gl>LIM.glyphs)msgs.push([0,'Too many letters and emoji. Shorten the text or remove stars.']);
+  if(o.scene==='upload'&&!IMG)msgs.push([1,'Choose a picture above. A scene is shown until then.']);
+  const bad=msgs.filter(m=>m[0]===0).length;
+  $('st-list').innerHTML=(bad?'':`<span class="good">✓ Ready to paste</span>`)+msgs.map(([ok,t])=>`<span class="${ok?'':'warn'}">${ok?'•':'✕'} ${esc(t)}</span>`).join('');
+  save();
+}
+let EMS=[];
+const COL={7:'#ffd54a',8:'#e53935',9:'#ffffff',10:'#9aa0a6',11:'#a46bff',12:'#9b59ff',13:'#ffd54a',57:'#e53935',58:'#f2f2f2'};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(){const t=still?0:performance.now()/1000;for(const e of EMS){const k=e.a+Math.floor(t*e.sp)%(e.b-e.a+1);e.el.style.background=COL[k]||'#fff'}}
+if(!still)setInterval(tick,100);
+
+const cv=$('cv');
+function draw(){
+  const cols=LAST.cols;if(!cols)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');const cw=cv.width/C,ch=cv.height/R;
+  g.fillStyle='#080612';g.fillRect(0,0,cv.width,cv.height);
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){const c=cols[y*C+x];g.fillStyle='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];g.fillRect(x*cw,y*ch,Math.max(1,cw*.84),Math.max(1,ch*.84))}
+}
+const cvRO=new ResizeObserver(draw);cvRO.observe(cv);
+const pvRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--pvh',(document.querySelector('.pv').offsetHeight+16)+'px'));pvRO.observe(document.querySelector('.pv'));
+
+/* ---------- events ---------- */
+let tmr=0;const later=()=>{clearTimeout(tmr);tmr=setTimeout(build,120)};
+$('f').addEventListener('input',e=>{
+  if(e.target.id==='lay'){const r=e.target.value==='right';$('nx').value=r?62:4.5;$('sx').value=r?62.3:4.8}
+  if(e.target.id==='ns'&&e.target.value==='emoji'&&+$('sy').value<-0.6)$('sy').value=-0.45;
+  later()});
+$('file').addEventListener('change',()=>{const f=$('file').files[0];if(!f)return;const im=new Image();im.onload=()=>{IMG=im;imgCache.key='';$('scene').value='upload';build()};im.src=URL.createObjectURL(f)});
+$('shuf').addEventListener('click',()=>{SEED=(SEED*7919+13)%100000+1;build()});
+$('reset').addEventListener('click',()=>{IDS.forEach(i=>{const e=$(i);if(e.type==='checkbox')e.checked=DEF[i];else e.value=DEF[i]});SEED=7;IMG=null;$('file').value='';build()});
+$('zoom').addEventListener('click',()=>{const z=$('box').style.getPropertyValue('--zw')==='200%';$('box').style.setProperty('--zw',z?'100%':'200%');$('zoom').textContent=z?'Zoom 2×':'Zoom back'});
+$('copy').addEventListener('click',async()=>{const b=$('copy');const ta=$('code');
+  try{await navigator.clipboard.writeText(ta.value);b.textContent='Copied!'}
+  catch(_){ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}b.textContent=ok?'Copied!':'Selected — press copy'}
+  setTimeout(()=>b.textContent='Copy code',1800)});
+load();build();
+}
+</script>
+</body>
+</html>
