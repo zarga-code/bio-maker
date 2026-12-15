@@ -441,7 +441,7 @@ function build(){
   const room=Math.max(0,LIM.emoji-emo.length);let nst=Math.min(o.st,room);
   if(o.st>room)msgs.push([1,t('Stars lowered to {n} so blinking emoji stay at {m} or fewer.',{n:nst,m:LIM.emoji})]);
   const avoid=o.lay==='none'?[]:o.lay==='left'?[[0,Math.max(textEnd,30)+2]]:[[Math.min(textStart,62)-2,100]];
-  const S=stars(nst,avoid,SEED,o.ss);if(nst)extras+=S.code;
+  const S=stars(nst,avoid,SEED,o.ss);if(nst)extras+=S.code;extras+=text('blau1bio.com',89.5,-1.30,30,'#FFF9');texts.push({s:'blau1bio.com',x:89.5,y:-1.30,z:30,c:'#ffffff',op:.6});extras+='<size=1%><voffset=0em><pos=50%><#0000>blau1bio';
   const px=pixels(o);
   let pal=o.pal,cols,code;
   for(;;){cols=quantize(px,pal);code=sanitize(`<line-height=0%><b><size=${(SZ*100).toFixed(2)}%><mspace=0.2em>`+dotRows(cols)+'</mspace>'+extras+'</b>');
