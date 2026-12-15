@@ -63,6 +63,7 @@ legend{float:left;width:100%;font:700 22px "Pixelify Sans",Inter,sans-serif;colo
 .hide{display:none!important}
 .val{color:var(--ink);font-weight:600}
 .small{font-size:13px;color:var(--soft);margin:0}
+.pro{background:#3a1736}.pro legend{color:var(--pink)}.pro ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
 </style>
 <main>
 <form id="f" onsubmit="return false">
@@ -98,26 +99,14 @@ legend{float:left;width:100%;font:700 22px "Pixelify Sans",Inter,sans-serif;colo
 <option value="glow">Neon glow</option>
 <option value="shadow">Shadow</option>
 <option value="plain">Plain</option>
-<option value="emoji">Blinking emoji letters</option>
+<option value="emoji" disabled>Blinking emoji letters (supporters)</option>
 </select></label>
 <label class="nt">Size <span class="val" id="nz-v"></span><input id="nz" type="range" min="50" max="140" value="110"></label>
 <label class="nt">Colour<input id="nc" type="color" value="#f4f0ff"></label>
 <label class="ng">Glow colour 1<input id="g1" type="color" value="#ff4fd0"></label>
 <label class="ng">Glow colour 2<input id="g2" type="color" value="#3fe0ff"></label>
-<label class="ne">Blink colours<select id="na">
-<option value="9,11,2">White → grey → purple</option>
-<option value="9,10,2">White ↔ grey</option>
-<option value="12,13,2">Purple ↔ gold</option>
-<option value="7,9,2">Yellow → red → white</option>
-<option value="57,58,1">Red → skull</option>
-</select></label>
-<label class="ne">Letter look<select id="nk">
-<option value="1.55">Solid letters</option>
-<option value="1.1">LED dots</option>
-</select></label>
 <label>Left–right <span class="val" id="nx-v"></span><input id="nx" type="range" min="0" max="90" step="0.5" value="4.5"></label>
 <label>Up–down <span class="val" id="ny-v"></span><input id="ny" type="range" min="-1.2" max="1.2" step="0.05" value="0.35"></label>
-<p class="small w ne">Blinking letters work for A–Z, 0–9, ♥ and 누가바.</p>
 </fieldset>
 
 <fieldset class="tx">
@@ -132,14 +121,21 @@ legend{float:left;width:100%;font:700 22px "Pixelify Sans",Inter,sans-serif;colo
 
 <fieldset>
 <legend>Twinkling stars</legend>
-<label>How many <span class="val" id="st-v"></span><input id="st" type="range" min="0" max="80" value="30"></label>
+<label>How many (up to 5) <span class="val" id="st-v"></span><input id="st" type="range" min="0" max="5" value="5"></label>
 <label>Colours<select id="ss">
-<option value="mix">White, purple and gold</option>
+<option value="soft">White, grey and purple</option>
 <option value="snow">Snow: white ↔ grey</option>
-<option value="magic">Magic: purple ↔ gold</option>
-<option value="ember">Embers: yellow → red</option>
 </select></label>
 <div class="w" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="shuf">Move the stars</button><button type="button" id="reset">Start over</button></div>
+</fieldset>
+<fieldset class="pro">
+<legend>Supporter extras</legend>
+<ul class="w">
+<li>Names made of blinking emoji letters, solid or LED-dot look</li>
+<li>More blink colours: purple ↔ gold, yellow → red → white, red → skull</li>
+<li>As many twinkling stars as fit, plus the Magic and Embers star colours</li>
+</ul>
+<p class="small w">Want them in your bio? Message <b style="color:#fff">blau7488</b> on Discord.</p>
 </fieldset>
 </form>
 
@@ -295,42 +291,11 @@ function dotRows(cols){
 
 /* ---------- text and emoji ---------- */
 function text(s,x,y,size,col,pre='',post=''){return `<size=${size}%><voffset=${(y/(size/100)).toFixed(2)}em><pos=${f2(x)}%>${pre}<${col}>${s}${post}`}
-const FONT={
-A:[".111.","1...1","1...1","11111","1...1","1...1","1...1"],B:["1111.","1...1","1...1","1111.","1...1","1...1","1111."],
-C:[".1111","1....","1....","1....","1....","1....",".1111"],D:["1111.","1...1","1...1","1...1","1...1","1...1","1111."],
-E:["11111","1....","1....","1111.","1....","1....","11111"],F:["11111","1....","1....","1111.","1....","1....","1...."],
-G:[".1111","1....","1....","1.111","1...1","1...1",".111."],H:["1...1","1...1","1...1","11111","1...1","1...1","1...1"],
-I:[".111.","..1..","..1..","..1..","..1..","..1..",".111."],J:["..111","...1.","...1.","...1.","...1.","1..1.",".11.."],
-K:["1...1","1..1.","1.1..","11...","1.1..","1..1.","1...1"],L:["1....","1....","1....","1....","1....","1....","11111"],
-M:["1...1","11.11","1.1.1","1.1.1","1...1","1...1","1...1"],N:["1...1","11..1","1.1.1","1..11","1...1","1...1","1...1"],
-O:[".111.","1...1","1...1","1...1","1...1","1...1",".111."],P:["1111.","1...1","1...1","1111.","1....","1....","1...."],
-Q:[".111.","1...1","1...1","1...1","1.1.1","1..1.",".11.1"],R:["1111.","1...1","1...1","1111.","1.1..","1..1.","1...1"],
-S:[".1111","1....","1....",".111.","....1","....1","1111."],T:["11111","..1..","..1..","..1..","..1..","..1..","..1.."],
-U:["1...1","1...1","1...1","1...1","1...1","1...1",".111."],V:["1...1","1...1","1...1","1...1","1...1",".1.1.","..1.."],
-W:["1...1","1...1","1...1","1.1.1","1.1.1","1.1.1",".1.1."],X:["1...1","1...1",".1.1.","..1..",".1.1.","1...1","1...1"],
-Y:["1...1","1...1",".1.1.","..1..","..1..","..1..","..1.."],Z:["11111","....1","...1.","..1..",".1...","1....","11111"],
-0:[".111.","1...1","1..11","1.1.1","11..1","1...1",".111."],1:["..1..",".11..","..1..","..1..","..1..","..1..",".111."],
-2:[".111.","1...1","....1","...1.","..1..",".1...","11111"],3:["11111","...1.","..1..","...1.","....1","1...1",".111."],
-4:["...1.","..11.",".1.1.","1..1.","11111","...1.","...1."],5:["11111","1....","1111.","....1","....1","1...1",".111."],
-6:["..11.",".1...","1....","1111.","1...1","1...1",".111."],7:["11111","....1","...1.","..1..",".1...",".1...",".1..."],
-8:[".111.","1...1","1...1",".111.","1...1","1...1",".111."],9:[".111.","1...1","1...1",".1111","....1","...1.",".11.."],
-' ':["...","...","...","...","...","...","..."],'♥':[".1.1.","11111","11111","11111",".111.","..1..","....."],
-'누':["1......","1......","11111..",".......","1111111","...1...","...1..."],
-'가':["1111.1.","...1.1.","...1.1.","...1.11","..1..1.",".1...1.",".....1."],
-'바':["1..1.1.","1..1.1.","1111.1.","1..1.11","1..1.1.","1111.1.",".....1."]
-};
-function emojiName(word,x,ytop,anim,k){
-  const st=0.165,s=st*100*k,sh=s/100,w=st*KF/26.6*100,chars=[...word.toUpperCase()].filter(c=>FONT[c]);
-  let out='</b>',n=0,xc=0;const dots=[];
-  for(let r=0;r<7;r++){const y=ytop-r*st-0.5*st;let part=`<size=${s.toFixed(0)}%><voffset=${(y/(s/100)).toFixed(2)}em>`,hit=false;xc=0;
-    for(const ch of chars){const g=FONT[ch];for(let c=0;c<g[r].length;c++)if(g[r][c]==='1'){const px=x+(xc+c)*w-(sh*0.6-st)/2/26.6*100;part+=`<pos=${px.toFixed(1)}%><sprite anim="${anim}">`;n++;hit=true;dots.push({x:px,y,s,a:anim})}xc+=g[0].length+1}
-    if(hit)out+=part}
-  return{code:out,n,dots,end:x+xc*w,skipped:[...word].length-chars.length};
-}
-const ANIMS={mix:["9,10,2","12,13,3","9,11,3","12,13,2","9,10,4"],snow:["9,10,2","9,10,3","9,10,4"],magic:["12,13,2","12,13,3"],ember:["7,9,2","7,9,3"]};
+const ANIMS={soft:["9,10,2","9,11,3","9,10,4","9,11,2"],snow:["9,10,2","9,10,3","9,10,4"]};
+const MAXSTARS=5;
 function rng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
 function stars(n,avoid,seed,style){
-  const r=rng(seed),pts=[],an=ANIMS[style]||ANIMS.mix;let g=0;
+  const r=rng(seed),pts=[],an=ANIMS[style]||ANIMS.soft;let g=0;
   while(pts.length<n&&g++<8000){const x=1+r()*98,y=-1.3+r()*2.65;if(avoid.some(([a,b])=>a<x&&x<b))continue;if(pts.some(p=>Math.abs(x-p.x)<2.4&&Math.abs(y-p.y)<0.35))continue;pts.push({x,y,s:[8,9,10,11][Math.floor(r()*4)],a:an[Math.floor(r()*an.length)]})}
   return{code:'</b>'+pts.map(p=>`<size=${p.s}%><voffset=${(p.y/(p.s/100)).toFixed(2)}em><pos=${p.x.toFixed(1)}%><sprite anim="${p.a}">`).join(''),pts};
 }
@@ -348,17 +313,17 @@ function sanitize(code){
 }
 
 /* ---------- state ---------- */
-const IDS=['scene','fit','focus','lay','pal','dark','nm','ns','nz','nc','g1','g2','na','nk','nx','ny','sl','sz','sc','sx','sy','si','st','ss'];
+const IDS=['scene','fit','focus','lay','pal','dark','nm','ns','nz','nc','g1','g2','nx','ny','sl','sz','sc','sx','sy','si','st','ss'];
 const DEF={};let SEED=7;
 IDS.forEach(i=>{const e=$(i);DEF[i]=e.type==='checkbox'?e.checked:e.value});
 function read(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value});return o}
-function save(){try{const o=read();if(o.scene==='upload')o.scene='dream';o.seed=SEED;localStorage.setItem('bioMaker1',JSON.stringify(o))}catch(_){}}
-function load(){try{const o=JSON.parse(localStorage.getItem('bioMaker1')||'null');if(!o)return;IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}});if(o.seed)SEED=o.seed}catch(_){}}
+function save(){try{const o=read();if(o.scene==='upload')o.scene='dream';o.seed=SEED;localStorage.setItem('bioMaker2',JSON.stringify(o))}catch(_){}}
+function load(){try{const o=JSON.parse(localStorage.getItem('bioMaker2')||'null');if(!o)return;IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}});if(o.seed)SEED=o.seed}catch(_){}}
 
 /* ---------- build ---------- */
 let LAST={cols:null};
 function build(){
-  const o=read();
+  const o=read();if(!['glow','shadow','plain'].includes(o.ns)){o.ns='glow';$('ns').value='glow'}o.st=Math.min(o.st,MAXSTARS);if(!ANIMS[o.ss])o.ss='soft';
   ['pal','nz','sz','st'].forEach(i=>$(i+'-v').textContent=o[i]+(i==='pal'||i==='st'?'':' %'));
   $('focus-v').textContent=o.focus+' %';
   ['nx','sx'].forEach(i=>$(i+'-v').textContent=o[i]+' %');['ny','sy'].forEach(i=>$(i+'-v').textContent=(o[i]>0?'+':'')+o[i].toFixed(2));
@@ -376,18 +341,11 @@ function build(){
   if(o.lay!=='none'){
     const nm=clean(o.nm.trim()),sl=clean(o.sl.trim());
     if(nm){
-      if(o.ns==='emoji'){
-        const r=emojiName(nm,o.nx,o.ny+0.95,o.na,+o.nk);extras+=r.code;emo=emo.concat(r.dots);textEnd=Math.max(textEnd,r.end);textStart=Math.min(textStart,o.nx);
-        if(r.skipped)msgs.push([0,'Some letters have no blinking version and were left out.']);
-        if(r.end>=98)msgs.push([0,'The name goes past the right edge. Move it left or shorten it.']);
-        if(o.ny+0.95>1.36)msgs.push([0,'The name is cut off at the top. Move it down.']);
-      }else{
         const c=o.nc.toUpperCase(),z=o.nz,ck=cjk(nm),pre=ck?'</b>':'',post=ck?'<b>':'';
         if(o.ns==='glow'){extras+=text(nm,o.nx+0.3,o.ny-0.04,z,o.g1.toUpperCase(),pre,post)+text(nm,o.nx-0.3,o.ny+0.04,z,o.g2.toUpperCase(),pre,post);texts.push({s:nm,x:o.nx+0.3,y:o.ny-0.04,z,c:o.g1,ck,op:.9},{s:nm,x:o.nx-0.3,y:o.ny+0.04,z,c:o.g2,ck,op:.9})}
         if(o.ns==='shadow'){extras+=text(nm,o.nx+0.25,o.ny-0.05,z,'#102',pre,post);texts.push({s:nm,x:o.nx+0.25,y:o.ny-0.05,z,c:'#110022',ck})}
         extras+=text(nm,o.nx,o.ny,z,c,pre,post);texts.push({s:nm,x:o.nx,y:o.ny,z,c:o.nc,ck});
         chkText('The name',nm,o.nx,o.ny,z);
-      }
     }
     if(sl){const ck=cjk(sl);const pre=(ck?'</b>':'')+(o.si?'<i>':''),post=(o.si?'</i>':'')+(ck?'<b>':'');
       extras+=text(sl,o.sx,o.sy,o.sz,o.sc.toUpperCase(),pre,post);texts.push({s:sl,x:o.sx,y:o.sy,z:o.sz,c:o.sc,ck,it:o.si});chkText('The slogan',sl,o.sx,o.sy,o.sz)}
